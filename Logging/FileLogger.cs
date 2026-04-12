@@ -27,7 +27,7 @@ namespace DungeonMasterToolkit.Common.Logging
         private long maxFileSizeKb = 10000;
         private long maxFolderSizeKb = 4000000;
         private Thread workerThread = null;
-        private string currentLogFile = "";
+        private string currentLogfileShort = "";
         private string logPrefix = "Log";
         private int maxNumberOfDays = 365;
         private AutoResetEvent waiter = new AutoResetEvent(false);
@@ -88,7 +88,7 @@ namespace DungeonMasterToolkit.Common.Logging
         {
             get
             {
-                return Path.Combine(LogFolder, currentLogFile);
+                return Path.Combine(LogFolder, currentLogfileShort);
             }
         }
 
@@ -152,7 +152,7 @@ namespace DungeonMasterToolkit.Common.Logging
             Thread.CurrentThread.IsBackground = false;
             var files = Directory.GetFiles(LogFolder, $"{logPrefix}[*].txt", SearchOption.TopDirectoryOnly).OrderBy(f=>f).ToArray();
             if (files.Length > 0)
-                currentLogFile = Path.GetFileName(files.LastOrDefault());
+                currentLogfileShort = Path.GetFileName(files.LastOrDefault());
 
             Exception lastLogException = null;
             while (running || LogList.Count > 0)
@@ -221,12 +221,12 @@ namespace DungeonMasterToolkit.Common.Logging
         {
             lock (_fLock)
             {
-                if (string.IsNullOrWhiteSpace(CurrentLogFile)
-                    || CurrentLogFile.Substring(logPrefix.Length + 1, 6) != DateTime.Now.ToString("yyMMdd")
+                if (string.IsNullOrWhiteSpace(currentLogfileShort)
+                    || currentLogfileShort.Substring(logPrefix.Length + 1, 6) != DateTime.Now.ToString("yyMMdd")
                     || (File.Exists(CurrentLogFile) && new FileInfo(CurrentLogFile).Length / 1024 >= MaxFileSizeKb))
                 {
-                    currentLogFile = $"{logPrefix}[{DateTime.Now:yyMMdd-HHmmssfff}].txt";
-                    System.Diagnostics.Trace.WriteLine($"NEW FILE {currentLogFile}");
+                    currentLogfileShort = $"{logPrefix}[{DateTime.Now:yyMMdd-HHmmssfff}].txt";
+                    System.Diagnostics.Trace.WriteLine($"NEW FILE {currentLogfileShort}");
                 }
 
                 var files = Directory.GetFiles(LogFolder, $"{logPrefix}[*].txt", SearchOption.TopDirectoryOnly)
